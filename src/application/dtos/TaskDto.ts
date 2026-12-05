@@ -1,5 +1,14 @@
 import { Task, TaskPriority, TaskStatus } from '../../domain/entities/Task.js';
 
+/**
+ * Data Transfer Objects (DTOs) for the Application Layer.
+ *
+ * Clean Architecture note:
+ * DTOs define the plain data contract crossing the boundary into and out of
+ * Use Cases. Returning DTOs instead of raw Domain entities prevents outer layers
+ * (like Express controllers) from accidentally mutating entities or coupling to
+ * internal entity methods.
+ */
 export interface CreateTaskInput {
   title: string;
   description?: string;
@@ -29,7 +38,7 @@ export interface TaskOutput {
 }
 
 /**
- * Maps a Domain Task entity into a plain serializable Output DTO.
+ * Maps a Domain `Task` entity into a plain serializable Output DTO.
  */
 export function toTaskOutput(task: Task): TaskOutput {
   return {

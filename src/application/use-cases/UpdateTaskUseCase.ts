@@ -2,6 +2,11 @@ import { NotFoundError } from '../../domain/errors/DomainError.js';
 import { TaskRepository } from '../../domain/repositories/TaskRepository.js';
 import { TaskOutput, UpdateTaskInput, toTaskOutput } from '../dtos/TaskDto.js';
 
+/**
+ * Use Case: Update an existing Task (Application Layer).
+ * Loads the entity from the repository, delegates validation/mutation to
+ * `task.updateDetails(...)`, and persists the updated entity.
+ */
 export class UpdateTaskUseCase {
   constructor(private readonly taskRepository: TaskRepository) {}
 

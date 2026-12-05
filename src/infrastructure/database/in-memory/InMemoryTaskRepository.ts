@@ -4,8 +4,11 @@ import { TaskFilter, TaskRepository } from '../../../domain/repositories/TaskRep
 
 /**
  * In-Memory Adapter (Infrastructure Layer).
- * Proves Clean Architecture's Dependency Inversion:
- * Use Cases work identically whether backed by MongoDB or an in-memory Map.
+ *
+ * Clean Architecture note:
+ * Demonstrates Dependency Inversion in practice: Use Cases work identically
+ * whether backed by MongoDB (`MongoTaskRepository`) or an in-memory `Map`,
+ * making unit tests fast and database-free.
  */
 export class InMemoryTaskRepository implements TaskRepository {
   private readonly store = new Map<string, Task>();
@@ -15,6 +18,7 @@ export class InMemoryTaskRepository implements TaskRepository {
   }
 
   async save(task: Task): Promise<void> {
+    // Store a reconstituted copy so caller mutations don't silently alter stored state.
     this.store.set(task.id, Task.reconstitute(task.toObject()));
   }
 

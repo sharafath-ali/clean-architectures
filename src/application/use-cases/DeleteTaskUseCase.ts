@@ -1,6 +1,9 @@
 import { NotFoundError } from '../../domain/errors/DomainError.js';
 import { TaskRepository } from '../../domain/repositories/TaskRepository.js';
 
+/**
+ * Use Case: Delete a Task by ID (Application Layer).
+ */
 export class DeleteTaskUseCase {
   constructor(private readonly taskRepository: TaskRepository) {}
 

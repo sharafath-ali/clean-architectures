@@ -11,10 +11,15 @@ import { TaskController } from '../presentation/http/controllers/TaskController.
 export type StorageDriver = 'mongo' | 'memory';
 
 /**
- * Composition Root / Dependency Injection Container.
+ * Composition Root / Manual Dependency Injection Container (Main Layer).
+ *
+ * Clean Architecture note:
  * This is the ONLY place where concrete implementations are wired together
  * from the outside in:
- *   Repository -> Use Cases -> Controller
+ *   Concrete Repository -> Use Cases -> HTTP Controller
+ *
+ * All inner layers only depend on abstractions (`TaskRepository`), so swapping
+ * `'mongo'` for `'memory'` happens here without modifying any other layer.
  */
 export function buildContainer(driver: StorageDriver): {
   taskRepository: TaskRepository;

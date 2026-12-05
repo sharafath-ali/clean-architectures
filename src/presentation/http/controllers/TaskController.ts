@@ -17,8 +17,13 @@ export interface TaskControllerDeps {
 
 /**
  * HTTP Controller (Presentation / Interface Adapters Layer).
- * Translates HTTP requests into Use Case inputs and formats HTTP responses.
- * Contains zero business logic and zero database queries.
+ *
+ * Clean Architecture note:
+ * - Translates HTTP requests (`req.body`, `req.params`, `req.query`) into
+ *   plain Use Case inputs, and formats Use Case DTOs into HTTP responses.
+ * - Contains ZERO business logic and ZERO database queries.
+ * - Forwards any thrown error to Express's `next(err)` so `errorHandler`
+ *   centralizes HTTP error mapping.
  */
 export class TaskController {
   constructor(private readonly useCases: TaskControllerDeps) {}

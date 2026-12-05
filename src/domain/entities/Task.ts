@@ -25,12 +25,20 @@ const VALID_PRIORITIES: readonly TaskPriority[] = ['low', 'medium', 'high'];
 
 /**
  * Task Entity (Domain Layer).
- * Encapsulates business rules and invariants for a Task.
- * Pure TypeScript: zero dependencies on Express, Mongoose, or any framework.
+ *
+ * Clean Architecture note:
+ * - Encapsulates core business rules & invariants (e.g., title length, valid status).
+ * - Pure TypeScript with ZERO imports from Express, Mongoose, or any framework.
+ * - Uses a private constructor + static factory methods (`create` and `reconstitute`)
+ *   so it is impossible to construct an invalid Task in memory.
  */
 export class Task {
   private constructor(private readonly props: TaskProps) {}
 
+  /**
+   * Factory method for creating a brand-new Task.
+   * Enforces creation invariants and sets initial defaults (`status = 'pending'`).
+   */
   static create(input: CreateTaskProps): Task {
     const title = Task.validateTitle(input.title);
     const priority = Task.validatePriority(input.priority ?? 'medium');
@@ -48,7 +56,9 @@ export class Task {
   }
 
   /**
-   * Reconstitutes a Task from persistence without re-running creation defaults.
+   * Reconstitutes an existing Task loaded from persistence (e.g., MongoDB).
+   * Unlike `create()`, this preserves stored timestamps and status without
+   * re-applying creation defaults.
    */
   static reconstitute(props: TaskProps): Task {
     return new Task({ ...props });
@@ -80,6 +90,10 @@ export class Task {
     return status;
   }
 
+  /**
+   * Mutates allowed fields while enforcing all domain invariants
+   * and refreshing `updatedAt`.
+   */
   updateDetails(changes: {
     title?: string;
     description?: string;
@@ -129,6 +143,10 @@ export class Task {
     return this.props.updatedAt;
   }
 
+  /**
+   * Returns a shallow copy of internal state so external layers (like
+   * Repositories or DTO mappers) can read fields without mutating the entity directly.
+   */
   toObject(): TaskProps {
     return { ...this.props };
   }

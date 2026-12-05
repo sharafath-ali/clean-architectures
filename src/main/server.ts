@@ -3,6 +3,11 @@ import { connectMongo, disconnectMongo } from '../infrastructure/database/mongoo
 import { createApp } from '../presentation/http/app.js';
 import { StorageDriver, buildContainer } from './container.js';
 
+/**
+ * Application Entry Point (Main Layer).
+ * Reads environment configuration, connects infrastructure (MongoDB if selected),
+ * builds the dependency container, and starts the Express HTTP server.
+ */
 async function bootstrap(): Promise<void> {
   const port = Number(process.env.PORT ?? 3000);
   const mongoUri = process.env.MONGO_URI ?? 'mongodb://localhost:27017/clean_arch_tasks';

@@ -1,6 +1,14 @@
 import mongoose, { Schema } from 'mongoose';
 import { TaskPriority, TaskStatus } from '../../../../domain/entities/Task.js';
 
+/**
+ * Mongoose Document shape (Infrastructure Layer).
+ *
+ * Clean Architecture note:
+ * This interface represents how MongoDB/Mongoose stores a Task.
+ * It is strictly confined to the Infrastructure layer—Domain and Application
+ * layers never import `TaskDocument` or `TaskModel`.
+ */
 export interface TaskDocument {
   _id: mongoose.Types.ObjectId;
   title: string;

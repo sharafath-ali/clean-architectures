@@ -6,8 +6,12 @@ import {
 } from '../../../domain/errors/DomainError.js';
 
 /**
- * Translates Domain errors into HTTP status codes.
- * Keeps HTTP concerns completely out of the Domain and Application layers.
+ * Express Error-Handling Middleware (Presentation Layer).
+ *
+ * Clean Architecture note:
+ * Translates framework-agnostic Domain errors into HTTP status codes.
+ * Because this mapping lives here, Domain and Application layers never
+ * need to know what HTTP status code corresponds to a business error.
  */
 export function errorHandler(
   err: unknown,

@@ -5,8 +5,13 @@ import { TaskDocument, TaskModel } from '../models/TaskModel.js';
 
 /**
  * MongoDB Adapter (Infrastructure Layer).
- * Implements the Domain's TaskRepository interface using Mongoose.
- * Responsible for mapping between Mongoose documents and Domain Task entities.
+ *
+ * Clean Architecture note:
+ * - Implements the Domain's `TaskRepository` interface using Mongoose.
+ * - Translates between Mongoose documents (`TaskDocument`) and Domain
+ *   entities (`Task`) via `toDomain()` and `task.toObject()`.
+ * - Handles MongoDB-specific details (like `ObjectId` validation) so they
+ *   never leak into Use Cases or Controllers.
  */
 export class MongoTaskRepository implements TaskRepository {
   nextId(): string {
@@ -15,6 +20,7 @@ export class MongoTaskRepository implements TaskRepository {
 
   async save(task: Task): Promise<void> {
     const data = task.toObject();
+    // Upsert allows a single `save()` method to handle both create and update.
     await TaskModel.updateOne(
       { _id: new mongoose.Types.ObjectId(data.id) },
       {
@@ -32,6 +38,8 @@ export class MongoTaskRepository implements TaskRepository {
   }
 
   async findById(id: string): Promise<Task | null> {
+    // Guard against invalid Mongo ObjectIds so Mongoose doesn't throw a CastError;
+    // returning `null` lets the Use Case raise a clean domain `NotFoundError`.
     if (!mongoose.isValidObjectId(id)) {
       return null;
     }
@@ -63,6 +71,9 @@ export class MongoTaskRepository implements TaskRepository {
     return result.deletedCount > 0;
   }
 
+  /**
+   * Maps a raw MongoDB document back into a Domain `Task` entity.
+   */
   private toDomain(doc: TaskDocument): Task {
     return Task.reconstitute({
       id: doc._id.toHexString(),
