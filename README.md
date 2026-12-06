@@ -59,6 +59,18 @@ Notice how **Application** needs to save a `Task` to MongoDB, yet **Application*
 
 Because of this, you can swap `MongoTaskRepository` for `InMemoryTaskRepository` with a single environment variable (`STORAGE_DRIVER=memory`) without touching a single line of Domain or Application code.
 
+### The Mental Model: Wiring Outside-In
+
+In `src/main/container.ts`, we wire dependencies from the outside in:
+
+```text
+MongoTaskRepository  ──►  Use Cases (Business Logic)  ──►  TaskController  ──►  Express App
+```
+
+- **Express never touches MongoDB directly** — it only calls Use Cases (via `TaskController`).
+- **Use Cases never know about MongoDB or Express** — they only talk to the `TaskRepository` interface.
+- Express is just a **delivery mechanism** (swappable for CLI/GraphQL), and MongoDB is just a **storage plugin** (swappable for `InMemoryTaskRepository` in tests).
+
 ---
 
 ## Layer-by-Layer Guide
@@ -77,7 +89,7 @@ Contains application-specific business workflows (**Use Cases**).
 - **What belongs here:** One class per use case, Input/Output DTOs, mappers from Entity -> Output DTO.
 - **What does NOT belong here:** HTTP verbs/headers/status codes, database queries.
 - **Files:**
-  - `src/application/dtos/TaskDto.ts` — Plain data structures crossing the boundary in/out of use cases.
+  - `src/application/dtos/TaskDto.ts` — Defines Input DTOs (`CreateTaskInput`, `UpdateTaskInput`, `ListTasksInput`), Output DTO (`TaskOutput`), and `toTaskOutput()` to convert Domain `Task` entities into plain, JSON-ready objects so outer layers never touch raw entities.
   - `src/application/use-cases/CreateTaskUseCase.ts`
   - `src/application/use-cases/GetTaskByIdUseCase.ts`
   - `src/application/use-cases/ListTasksUseCase.ts`
